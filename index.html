@@ -53,7 +53,7 @@
       color: white;
       background: var(--green-700);
       box-shadow: 0 8px 20px rgba(21, 128, 61, 0.20);
-      font-size: 28px;
+      font-size: 34px;
     }
 
     h1 {
@@ -132,10 +132,12 @@
       font-weight: 700;
     }
 
+    .search-input-wrap { position: relative; }
+
     .search-icon {
       position: absolute;
       left: 16px;
-      top: 78px;
+      top: 50%;
       transform: translateY(-50%);
       color: #94a3b8;
       pointer-events: none;
@@ -239,7 +241,7 @@
       h1 {
         font-size: clamp(20px, 6vw, 32px);
       }
-      .brand-mark { width: 42px; height: 42px; border-radius: 12px; font-size: 22px; }
+      .brand-mark { width: 42px; height: 42px; border-radius: 12px; font-size: 28px; }
       .search-panel { padding: 10px; border-radius: 13px; }
       input[type="text"] { height: 46px; font-size: 15px; }
       .result-card { padding: 12px 10px; }
@@ -253,7 +255,7 @@
       h1 {
         font-size: clamp(16px, 7vw, 26px);
       }
-      .brand-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 18px; }
+      .brand-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 24px; }
       .search-panel { padding: 7px; border-radius: 10px; }
       input[type="text"] { height: 40px; font-size: 14px; }
       .result-card { padding: 8px 6px; }
@@ -268,7 +270,7 @@
       h1 {
         font-size: 14px;
       }
-      .brand-mark { width: 28px; height: 28px; font-size: 13px; }
+      .brand-mark { width: 28px; height: 28px; font-size: 20px; }
       .search-panel { padding: 3px; }
       input[type="text"] { height: 32px; font-size: 12px; }
       .result-card { padding: 4px 2px; }
@@ -296,8 +298,10 @@
           <option value="marba-francais">Marba → Français</option>
           <option value="francais-marba">Français → Marba</option>
         </select>
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input type="text" id="recherche" placeholder="Saisissez un mot en Marba" autocomplete="off" aria-label="Mot à traduire">
+        <div class="search-input-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input type="text" id="recherche" placeholder="Saisissez un mot en Marba" autocomplete="off" aria-label="Mot à traduire">
+        </div>
       </div>
     </section>
 
