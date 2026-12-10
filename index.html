@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#166534">
+  <title>Dictionnaire Marba - Français</title>
+  <style>
+    :root {
+      --green-900: #14532d;
+      --green-700: #15803d;
+      --green-100: #dcfce7;
+      --amber-500: #f59e0b;
+      --ink: #1f2937;
+      --muted: #64748b;
+      --surface: #ffffff;
+      --background: #f4f7f5;
+      --border: #e2e8f0;
+      --shadow: 0 12px 35px rgba(20, 83, 45, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 280px),
+        linear-gradient(180deg, #edf7f0 0, var(--background) 320px);
+    }
+
+    .page {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      padding: 24px 0 40px;
+      box-sizing: border-box;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-mark {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      color: white;
+      background: var(--green-700);
+      box-shadow: 0 8px 20px rgba(21, 128, 61, 0.20);
+      font-size: 28px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--green-900);
+      font-size: clamp(24px, 5vw, 38px);
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .search-panel {
+      position: relative;
+      z-index: 2;
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 24px;
+      margin: 0 0 10px 2px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber-500);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.12);
+    }
+
+    .status.ready .status-dot {
+      background: var(--green-700);
+      box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.12);
+    }
+
+    .search-wrap { position: relative; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .direction-select {
+      display: block;
+      width: 100%;
+      height: 42px;
+      margin-bottom: 10px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fbfdfb;
+      color: var(--green-900);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 78px;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 52px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fbfdfb;
+      padding: 0 16px 0 46px;
+      color: var(--ink);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 150ms, box-shadow 150ms, background 150ms;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--green-700);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.10);
+    }
+
+    .results-header {
+      min-height: 44px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      padding: 12px 4px 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    #resultat { display: grid; gap: 10px; }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
+    }
+
+    .translation-label {
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .translation-value {
+      color: var(--green-900);
+      font-size: 19px;
+      line-height: 1.4;
+      font-weight: 800;
+    }
+
+    .source-value {
+      margin-top: 7px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .details {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .empty {
+      margin: 8px 0 0;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.72);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+
+    mark {
+      border-radius: 3px;
+      background: #fef08a;
+      color: inherit;
+      padding: 0 1px;
+    }
+
+    @media (max-width: 900px) {
+      .page {
+        width: 100%;
+        padding: 18px 0 32px;
+      }
+      h1 {
+        font-size: clamp(20px, 6vw, 32px);
+      }
+      .brand-mark { width: 42px; height: 42px; border-radius: 12px; font-size: 22px; }
+      .search-panel { padding: 10px; border-radius: 13px; }
+      input[type="text"] { height: 46px; font-size: 15px; }
+      .result-card { padding: 12px 10px; }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: 100%;
+        padding: 10px 0 18px;
+      }
+      h1 {
+        font-size: clamp(16px, 7vw, 26px);
+      }
+      .brand-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 18px; }
+      .search-panel { padding: 7px; border-radius: 10px; }
+      input[type="text"] { height: 40px; font-size: 14px; }
+      .result-card { padding: 8px 6px; }
+      .results-header { font-size: 12px; padding: 8px 2px 6px; }
+      .subtitle { font-size: 13px; }
+    }
+
+    @media (max-width: 400px) {
+      .page {
+        padding: 2px 0 8px;
+      }
+      h1 {
+        font-size: 14px;
+      }
+      .brand-mark { width: 28px; height: 28px; font-size: 13px; }
+      .search-panel { padding: 3px; }
+      input[type="text"] { height: 32px; font-size: 12px; }
+      .result-card { padding: 4px 2px; }
+    }
+
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand-mark" aria-hidden="true">📖</div>
+      <h1>Dictionnaire Marba</h1>
+      <p class="subtitle">Marba · Français</p>
+    </header>
+
+    <section class="search-panel" aria-label="Recherche dans le dictionnaire">
+      <p class="status" id="statut"><span class="status-dot"></span><span>Chargement du dictionnaire...</span></p>
+      <div class="search-wrap" role="search">
+        <label for="direction" class="sr-only">Sens de traduction</label>
+        <select class="direction-select" id="direction">
+          <option value="marba-francais">Marba → Français</option>
+          <option value="francais-marba">Français → Marba</option>
+        </select>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input type="text" id="recherche" placeholder="Saisissez un mot en Marba" autocomplete="off" aria-label="Mot à traduire">
+      </div>
+    </section>
+
+    <div class="results-header" id="entete" aria-live="polite"></div>
+    <div id="resultat"></div>
+  </main>
+
+  <script src="./dico_marba.js"></script>
+  <script>
+    let dico = [];
+    const recherche = document.getElementById('recherche');
+    const resultat = document.getElementById('resultat');
+    const entete = document.getElementById('entete');
+    const statut = document.getElementById('statut');
+    const direction = document.getElementById('direction');
+
+    function setStatus(message, ready = false) {
+      statut.classList.toggle('ready', ready);
+      statut.querySelector('span:last-child').textContent = message;
+    }
+
+    function normalize(value) {
+      return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, ' ');
+    }
+
+    function contientMot(texte, mot) {
+      const termeEchappe = mot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(^|[^\\p{L}\\p{N}])${termeEchappe}`, 'u')
+        .test(normalize(texte));
+    }
+
+    function escapeHtml(value) {
+      const node = document.createElement('div');
+      node.textContent = String(value || '');
+      return node.innerHTML;
+    }
+
+    if (Array.isArray(window.DICTIONNAIRE_MARBA)) {
+      dico = window.DICTIONNAIRE_MARBA;
+      setStatus(`${dico.length.toLocaleString('fr-FR')} mots chargés`, true);
+      afficherEtatInitial();
+    } else {
+      setStatus('Dictionnaire introuvable', false);
+      resultat.innerHTML = '<div class="empty"><span class="empty-icon">⚠️</span>Le fichier <strong>dico_marba.js</strong> est manquant ou invalide. Vérifiez qu’il est dans le même dossier que cette page sur GitHub.</div>';
+    }
+
+    function afficherEtatInitial() {
+      entete.textContent = '';
+      resultat.innerHTML = '<div class="empty"><span class="empty-icon">🔎</span>Choisissez le sens de traduction et commencez à saisir un mot.</div>';
+    }
+
+    function chercher() {
+      const mot = normalize(recherche.value);
+      const sourceMarba = direction.value === 'marba-francais';
+      const champSource = sourceMarba ? 'm' : 'f';
+      const champCible = sourceMarba ? 'f' : 'm';
+      const langueSource = sourceMarba ? 'Marba' : 'Français';
+      const langueCible = sourceMarba ? 'Français' : 'Marba';
+
+      if (!mot) {
+        entete.textContent = '';
+        resultat.innerHTML = '<div class="empty"><span class="empty-icon">✏️</span>Saisissez un mot à traduire.</div>';
+        return;
+      }
+
+      if (!dico.length) {
+        entete.textContent = '';
+        resultat.innerHTML = '<div class="empty"><span class="empty-icon">⏳</span>Le dictionnaire est en cours de chargement.</div>';
+        return;
+      }
+
+      const trouve = dico.filter(entry => contientMot(entry[champSource], mot));
+
+      entete.textContent = `${trouve.length.toLocaleString('fr-FR')} résultat${trouve.length > 1 ? 's' : ''} · ${langueSource} → ${langueCible}`;
+
+      if (!trouve.length) {
+        resultat.innerHTML = `<div class="empty"><span class="empty-icon">😕</span>Aucun résultat pour <strong>${escapeHtml(recherche.value.trim())}</strong></div>`;
+        return;
+      }
+
+      resultat.innerHTML = trouve.slice(0, 50).map(entry => `
+        <article class="result-card">
+          <div class="translation-label">${langueCible}</div>
+          <div class="translation-value">${escapeHtml(entry[champCible])}</div>
+          <div class="source-value"><strong>${langueSource} :</strong> ${escapeHtml(entry[champSource])}</div>
+          ${entry.d ? `<div class="details">${escapeHtml(entry.d)}</div>` : ''}
+        </article>
+      `).join('');
+    }
+
+    direction.addEventListener('change', () => {
+      recherche.placeholder = direction.value === 'marba-francais'
+        ? 'Saisissez un mot en Marba'
+        : 'Saisissez un mot en français';
+      recherche.setAttribute('aria-label', direction.value === 'marba-francais'
+        ? 'Saisissez un mot en Marba'
+        : 'Saisissez un mot en français');
+      if (recherche.value.trim()) chercher();
+    });
+
+    recherche.addEventListener('input', chercher);
+  </script>
+</body>
+</html>
