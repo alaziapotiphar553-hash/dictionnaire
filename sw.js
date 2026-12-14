@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dictionnaire-marba-v2';
+const CACHE_NAME = 'dictionnaire-marba-v3';
 const APP_FILES = [
   './',
   './index.html',
