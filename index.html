@@ -86,12 +86,6 @@
       box-shadow: var(--shadow);
     }
 
-    .search-actions {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 12px;
-    }
-
     .primary-button, .edit-entry, .secondary-button, .share-link {
       min-height: 40px;
       border: 0;
@@ -399,9 +393,6 @@
           <input type="text" id="recherche" placeholder="Saisissez un mot en Marba" autocomplete="off" aria-label="Mot à traduire">
         </div>
       </div>
-      <div class="search-actions">
-        <button class="primary-button" id="nouveau" type="button">＋ Nouveau</button>
-      </div>
     </section>
 
     <div class="results-header" id="entete" aria-live="polite"></div>
@@ -411,7 +402,7 @@
   <dialog class="editor-dialog" id="edition-dialog" aria-labelledby="edition-titre">
     <form id="edition-form">
       <h2 id="edition-titre">Nouveau mot</h2>
-      <p class="editor-intro">Recherchez un mot existant pour le modifier, ou laissez la recherche vide pour en ajouter un nouveau.</p>
+      <p class="editor-intro">Recherchez le mot à modifier en Marba ou en français, puis sélectionnez-le.</p>
       <div class="editor-field">
         <label for="recherche-mot-existant">Rechercher un mot existant</label>
         <input id="recherche-mot-existant" type="text" autocomplete="off" placeholder="Mot en Marba ou en français" maxlength="300">
@@ -455,7 +446,6 @@
     const entete = document.getElementById('entete');
     const statut = document.getElementById('statut');
     const direction = document.getElementById('direction');
-    const nouveau = document.getElementById('nouveau');
     const editionDialog = document.getElementById('edition-dialog');
     const editionForm = document.getElementById('edition-form');
     const titreEdition = document.getElementById('edition-titre');
@@ -651,7 +641,6 @@
 
     recherche.addEventListener('input', chercher);
 
-    nouveau.addEventListener('click', () => openEditor());
     document.getElementById('fermer-editeur').addEventListener('click', () => editionDialog.close());
     rechercheMotExistant.addEventListener('input', renderEditorMatches);
     choixMotsExistants.addEventListener('click', event => {
