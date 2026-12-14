@@ -86,6 +86,95 @@
       box-shadow: var(--shadow);
     }
 
+    .search-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+    .primary-button, .edit-entry, .secondary-button, .share-link {
+      min-height: 40px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 14px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .primary-button, .share-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--green-700);
+      color: white;
+    }
+
+    .primary-button:hover, .share-link:hover { background: var(--green-900); }
+
+    .result-topline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .edit-entry, .secondary-button {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--green-900);
+    }
+
+    .edit-entry { flex: 0 0 auto; min-height: 34px; padding: 0 10px; font-size: 13px; }
+    .edit-entry:hover, .secondary-button:hover { background: #f0fdf4; }
+
+    .editor-dialog {
+      width: min(520px, calc(100% - 24px));
+      max-height: min(90vh, 760px);
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      color: var(--ink);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+    }
+
+    .editor-dialog::backdrop { background: rgba(15, 23, 42, 0.55); }
+    .editor-dialog h2 { margin: 0 0 6px; color: var(--green-900); font-size: 22px; }
+    .editor-intro, .contribution-note { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .editor-field { display: grid; gap: 6px; margin-top: 16px; }
+    .editor-field label { font-size: 14px; font-weight: 750; }
+    .editor-field input, .editor-field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--ink);
+      background: #fbfdfb;
+      font: inherit;
+    }
+    .editor-field textarea { min-height: 86px; resize: vertical; }
+    .editor-field input:focus, .editor-field textarea:focus { outline: 2px solid var(--green-700); outline-offset: 1px; }
+    .existing-word-results { display: grid; gap: 6px; max-height: 190px; overflow-y: auto; margin-top: 8px; }
+    .existing-word-option {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: white;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+    }
+    .existing-word-option:hover, .existing-word-option:focus { border-color: var(--green-700); background: #f0fdf4; }
+    .existing-word-option strong { display: block; color: var(--green-900); }
+    .existing-word-option span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+    .existing-word-empty { margin: 0; color: var(--muted); font-size: 13px; }
+    .contribution-note { margin: 16px 0 0; }
+    .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .share-link[hidden] { display: none; }
+
     .status {
       display: flex;
       align-items: center;
@@ -310,11 +399,44 @@
           <input type="text" id="recherche" placeholder="Saisissez un mot en Marba" autocomplete="off" aria-label="Mot à traduire">
         </div>
       </div>
+      <div class="search-actions">
+        <button class="primary-button" id="nouveau" type="button">＋ Nouveau</button>
+      </div>
     </section>
 
     <div class="results-header" id="entete" aria-live="polite"></div>
     <div id="resultat"></div>
   </main>
+
+  <dialog class="editor-dialog" id="edition-dialog" aria-labelledby="edition-titre">
+    <form id="edition-form">
+      <h2 id="edition-titre">Nouveau mot</h2>
+      <p class="editor-intro">Recherchez un mot existant pour le modifier, ou laissez la recherche vide pour en ajouter un nouveau.</p>
+      <div class="editor-field">
+        <label for="recherche-mot-existant">Rechercher un mot existant</label>
+        <input id="recherche-mot-existant" type="text" autocomplete="off" placeholder="Mot en Marba ou en français" maxlength="300">
+        <div class="existing-word-results" id="choix-mots-existants" aria-live="polite"></div>
+      </div>
+      <div class="editor-field">
+        <label for="mot-marba">Mot en Marba</label>
+        <input id="mot-marba" name="marba" type="text" required maxlength="300">
+      </div>
+      <div class="editor-field">
+        <label for="traduction-francaise">Traduction en français</label>
+        <textarea id="traduction-francaise" name="francais" required maxlength="2000"></textarea>
+      </div>
+      <div class="editor-field">
+        <label for="details-mot">Précision (facultatif)</label>
+        <input id="details-mot" name="details" type="text" maxlength="500">
+      </div>
+      <p class="contribution-note">Enregistrer garde le changement sur cet appareil. Pour le partager avec tout le monde, proposez-le ensuite sur GitHub ; un responsable devra l’ajouter au dictionnaire.</p>
+      <div class="editor-actions">
+        <button class="primary-button" type="submit">Enregistrer ici</button>
+        <a class="share-link" id="proposer-github" href="#" target="_blank" rel="noopener noreferrer" hidden>Proposer sur GitHub</a>
+        <button class="secondary-button" id="fermer-editeur" type="button">Fermer</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="./dico_marba.js"></script>
   <script>
@@ -333,6 +455,20 @@
     const entete = document.getElementById('entete');
     const statut = document.getElementById('statut');
     const direction = document.getElementById('direction');
+    const nouveau = document.getElementById('nouveau');
+    const editionDialog = document.getElementById('edition-dialog');
+    const editionForm = document.getElementById('edition-form');
+    const titreEdition = document.getElementById('edition-titre');
+    const champMarba = document.getElementById('mot-marba');
+    const champFrancais = document.getElementById('traduction-francaise');
+    const champDetails = document.getElementById('details-mot');
+    const rechercheMotExistant = document.getElementById('recherche-mot-existant');
+    const choixMotsExistants = document.getElementById('choix-mots-existants');
+    const proposerGithub = document.getElementById('proposer-github');
+    const contributionsKey = 'dictionnaire-marba-contributions-v1';
+    const githubIssuesUrl = 'https://github.com/alaziapotiphar553-hash/dictionnaire/issues/new';
+    let contributions = [];
+    let editingIndex = null;
 
     function setStatus(message, ready = false) {
       statut.classList.toggle('ready', ready);
@@ -360,8 +496,93 @@
       return node.innerHTML;
     }
 
+    function loadContributions() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(contributionsKey) || '[]');
+        return Array.isArray(saved) ? saved.filter(item => item && typeof item.id === 'string'
+          && typeof item.m === 'string' && typeof item.f === 'string') : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function applyContributions(baseEntries) {
+      const entries = baseEntries.map(entry => ({ ...entry }));
+      contributions.filter(item => item.originalM && item.originalF).forEach(item => {
+        const index = entries.findIndex(entry => normalize(entry.m) === normalize(item.originalM)
+          && normalize(entry.f) === normalize(item.originalF));
+        if (index !== -1) entries[index] = { ...item, _localId: item.id };
+      });
+      contributions.filter(item => !item.originalM || !item.originalF)
+        .forEach(item => entries.push({ ...item, _localId: item.id }));
+      return entries;
+    }
+
+    function openEditor(entry, index = null) {
+      editingIndex = index;
+      titreEdition.textContent = entry ? 'Modifier le mot' : 'Nouveau mot';
+      rechercheMotExistant.value = entry ? entry.m : '';
+      champMarba.value = entry ? entry.m : '';
+      champFrancais.value = entry ? entry.f : '';
+      champDetails.value = entry ? (entry.d || '') : '';
+      proposerGithub.hidden = true;
+      renderEditorMatches();
+      editionDialog.showModal();
+      rechercheMotExistant.focus();
+    }
+
+    function renderEditorMatches() {
+      const query = normalize(rechercheMotExistant.value);
+      if (!query) {
+        choixMotsExistants.innerHTML = '';
+        return;
+      }
+
+      const matches = dico.map((entry, index) => ({ entry, index }))
+        .filter(({ entry }) => normalize(entry.m).includes(query) || normalize(entry.f).includes(query))
+        .slice(0, 15);
+      if (!matches.length) {
+        choixMotsExistants.innerHTML = '<p class="existing-word-empty">Aucun mot existant trouvé. Vous pouvez saisir une nouvelle entrée ci-dessous.</p>';
+        return;
+      }
+
+      choixMotsExistants.innerHTML = matches.map(({ entry, index }) => `
+        <button class="existing-word-option" type="button" data-entry-index="${index}">
+          <strong>${escapeHtml(entry.m)}</strong>
+          <span>${escapeHtml(entry.f)}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectExistingEntry(index) {
+      const entry = dico[index];
+      if (!entry) return;
+      editingIndex = index;
+      titreEdition.textContent = 'Modifier le mot';
+      champMarba.value = entry.m;
+      champFrancais.value = entry.f;
+      champDetails.value = entry.d || '';
+      proposerGithub.hidden = true;
+    }
+
+    function createIssueUrl(entry, previousEntry = null) {
+      const title = `${previousEntry ? 'Modification proposée' : 'Nouveau mot proposé'} : ${entry.m}`;
+      const content = [
+        'Proposition pour le dictionnaire Marba-Français.',
+        previousEntry ? `Entrée actuelle : ${previousEntry.m} — ${previousEntry.f}` : '',
+        '',
+        '```json',
+        JSON.stringify({ m: entry.m, f: entry.f, d: entry.d }, null, 2),
+        '```',
+        '',
+        'Merci de vérifier puis d’intégrer cette proposition au dictionnaire.'
+      ].filter(Boolean).join('\n');
+      return `${githubIssuesUrl}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(content)}`;
+    }
+
     if (Array.isArray(window.DICTIONNAIRE_MARBA)) {
-      dico = window.DICTIONNAIRE_MARBA;
+      contributions = loadContributions();
+      dico = applyContributions(window.DICTIONNAIRE_MARBA);
       setStatus(`${dico.length.toLocaleString('fr-FR')} mots chargés`, true);
       afficherEtatInitial();
     } else {
@@ -405,8 +626,13 @@
 
       resultat.innerHTML = trouve.slice(0, 50).map(entry => `
         <article class="result-card">
-          <div class="translation-label">${langueCible}</div>
-          <div class="translation-value">${escapeHtml(entry[champCible])}</div>
+          <div class="result-topline">
+            <div>
+              <div class="translation-label">${langueCible}</div>
+              <div class="translation-value">${escapeHtml(entry[champCible])}</div>
+            </div>
+            <button type="button" class="edit-entry" data-entry-index="${dico.indexOf(entry)}" aria-label="Modifier ${escapeHtml(entry.m)}">Modifier</button>
+          </div>
           <div class="source-value"><strong>${langueSource} :</strong> ${escapeHtml(entry[champSource])}</div>
           ${entry.d ? `<div class="details">${escapeHtml(entry.d)}</div>` : ''}
         </article>
@@ -424,6 +650,62 @@
     });
 
     recherche.addEventListener('input', chercher);
+
+    nouveau.addEventListener('click', () => openEditor());
+    document.getElementById('fermer-editeur').addEventListener('click', () => editionDialog.close());
+    rechercheMotExistant.addEventListener('input', renderEditorMatches);
+    choixMotsExistants.addEventListener('click', event => {
+      const button = event.target.closest('.existing-word-option');
+      if (!button) return;
+      selectExistingEntry(Number(button.dataset.entryIndex));
+    });
+    resultat.addEventListener('click', event => {
+      const button = event.target.closest('.edit-entry');
+      if (!button) return;
+      const index = Number(button.dataset.entryIndex);
+      if (Number.isInteger(index) && dico[index]) openEditor(dico[index], index);
+    });
+
+    editionForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const entry = {
+        m: champMarba.value.trim(),
+        f: champFrancais.value.trim(),
+        d: champDetails.value.trim()
+      };
+      if (!entry.m || !entry.f) return;
+
+      const existing = editingIndex === null ? null : dico[editingIndex];
+      const contribution = existing && existing._localId
+        ? contributions.find(item => item.id === existing._localId)
+        : null;
+      const saved = {
+        id: contribution ? contribution.id : (existing && existing._localId) || crypto.randomUUID(),
+        originalM: contribution ? contribution.originalM : (existing && !existing._localId ? existing.m : null),
+        originalF: contribution ? contribution.originalF : (existing && !existing._localId ? existing.f : null),
+        ...entry
+      };
+      const oldEntry = existing ? { m: existing.m, f: existing.f } : null;
+      const savedIndex = contributions.findIndex(item => item.id === saved.id);
+      if (savedIndex === -1) contributions.push(saved);
+      else contributions[savedIndex] = saved;
+
+      try {
+        localStorage.setItem(contributionsKey, JSON.stringify(contributions));
+      } catch {
+        setStatus('Enregistrement impossible sur cet appareil', false);
+        return;
+      }
+
+      dico = applyContributions(window.DICTIONNAIRE_MARBA);
+      renderEditorMatches();
+      setStatus(`${dico.length.toLocaleString('fr-FR')} mots chargés · modification enregistrée ici`, true);
+      proposerGithub.href = createIssueUrl(entry, oldEntry);
+      proposerGithub.hidden = false;
+      editingIndex = null;
+      if (recherche.value.trim()) chercher();
+      else afficherEtatInitial();
+    });
   </script>
 </body>
 </html>
